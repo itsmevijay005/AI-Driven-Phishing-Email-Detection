@@ -3,15 +3,23 @@ import joblib
 import re
 import string
 import nltk
+from pathlib import Path
 
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 
 # ----------------------------------------------------
-# Download NLTK resources (only first time)
+# Download NLTK resources (only if not available)
 # ----------------------------------------------------
-nltk.download("stopwords")
-nltk.download("wordnet")
+try:
+    stopwords.words("english")
+except LookupError:
+    nltk.download("stopwords")
+
+try:
+    nltk.data.find("corpora/wordnet")
+except LookupError:
+    nltk.download("wordnet")
 
 stop_words = set(stopwords.words("english"))
 lemmatizer = WordNetLemmatizer()
@@ -109,8 +117,11 @@ st.sidebar.success("IICT AI & ML Internship Project")
 # ----------------------------------------------------
 # Load Model
 # ----------------------------------------------------
-model = joblib.load("../models/phishing_email_model.pkl")
-vectorizer = joblib.load("../models/tfidf_vectorizer.pkl")
+BASE_DIR = Path(__file__).resolve().parent.parent
+MODEL_DIR = BASE_DIR / "models"
+
+model = joblib.load(MODEL_DIR / "phishing_email_model.pkl")
+vectorizer = joblib.load(MODEL_DIR / "tfidf_vectorizer.pkl")
 
 # ----------------------------------------------------
 # Text Cleaning Function
